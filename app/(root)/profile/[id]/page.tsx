@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileLink } from "@/components/user/ProfileLink";
 import { Stats } from "@/components/user/Stats";
 import { getUser } from "@/lib/actions/user.action";
@@ -84,6 +85,35 @@ const Profile = async ({ params }: RouteParams) => {
         totalQuestions={totalQuestions}
         badges={{ GOLD: 2, SILVER: 0, BRONZE: 0 }}
       />
+
+      <section className="mt-10 flex gap-10">
+        <Tabs defaultValue="top-posts" className="flex-2">
+          <TabsList className="background-light800_dark400 min-h-10.5 p-1">
+            <TabsTrigger className="tab" value="top-posts">
+              Top posts
+            </TabsTrigger>
+            <TabsTrigger className="tab" value="answers">
+              Answers
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent
+            value="top-posts"
+            className="mt-5 flex w-full flex-col gap-6"
+          >
+            List of Questions
+          </TabsContent>
+          <TabsContent value="answers" className="flex w-full flex-col gap-6">
+            List of Answers
+          </TabsContent>
+        </Tabs>
+
+        <div className="flex w-full min-w-62.5 flex-1 flex-col max-lg-hidden">
+          <h3 className="h3-bold text-dark200_light900">Top Tech</h3>
+          <div className="mt-7 flex flex-col gap-4">
+            <p>List of tags</p>
+          </div>
+        </div>
+      </section>
     </>
   );
 };
