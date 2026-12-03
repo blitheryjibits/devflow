@@ -1,6 +1,7 @@
 "use server";
 
-import type { QueryFilter } from "mongoose";
+import type { PipelineStage, QueryFilter } from "mongoose";
+import { Types } from "mongoose";
 import { Answer, Question, User } from "@/database";
 import action from "../handlers/action";
 import handleError from "../handlers/error";
@@ -186,6 +187,60 @@ export async function getUserAnswers(params: GetUserAnswerParams): Promise<
 			data: {
 				answers: JSON.parse(JSON.stringify(answers)),
 				isNext,
+			},
+		};
+	} catch (error) {
+		return handleError(error) as ErrorResponse;
+	}
+}
+
+export async function getUserTopTags(params: getUserTagsParams): Promise<
+	ActionResponse<{
+		tags: { _id: string; name: string; count: number }[];
+	}>
+> {
+	const validationResult = await action({
+		params,
+		schema: GetUserSchema,
+	});
+
+	if (validationResult instanceof Error) {
+		return handleError(validationResult) as ErrorResponse;
+	}
+
+	const { userId } = params;
+
+	try {
+		const pipeline: PipelineStage[] = [
+			{ $match: { author: new Types.ObjectId(userId) } },
+			{ $unwind: "$tags" },
+			{ $group: { _id: "$tags", count: { $sum: 1 } } },
+			{
+				$lookup: {
+					from: "tags",
+					localField: "_id",
+					foreignField: "_id",
+					as: "tagInfo",
+				},
+			},
+			{ $unwind: "$tagInfo" },
+			{ $sort: { count: -1 } },
+			{ $limit: 10 },
+			{
+				$project: {
+					_id: "$tagInfo._id",
+					name: "$tagInfo.name",
+					count: 1,
+				},
+			},
+		];
+
+		const tags = await Question.aggregate(pipeline);
+
+		return {
+			success: true,
+			data: {
+				tags: JSON.parse(JSON.stringify(tags)),
 			},
 		};
 	} catch (error) {
