@@ -3,10 +3,15 @@ import { Suspense } from "react";
 import ROUTES from "@/constants/route";
 import { hasVoted } from "@/lib/actions/vote.action";
 import { getTimeStamp } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import Preview from "../editor/Preview";
 import UserAvatar from "../UserAvatar";
 import { Votes } from "../votes/Votes";
 
+interface Props extends Answer {
+  containerClasses?: string;
+  showReadMore?: boolean;
+}
 const AnswerCard = ({
   _id,
   author,
@@ -14,15 +19,18 @@ const AnswerCard = ({
   createdAt,
   upvotes,
   downvotes,
-}: Answer) => {
+  question,
+  containerClasses,
+  showReadMore = false,
+}: Props) => {
   const hasVotedPromise = hasVoted({
     targetId: _id,
     targetType: "answer",
   });
 
   return (
-    <article className="light-border border-b py-10">
-      <span id={JSON.stringify(_id)} className="hash-span" />
+    <article className={cn("light-border border-b py-10", containerClasses)}>
+      <span id={`answer-${_id}`} className="hash-span" />
 
       <div className="mb-5 flex flex-col-reverse justify-betweengap-5 sm:flex-row sm:items-center sm:gap-2">
         <div className="flex fles-1 items-start gap-1 sm:items-center">
@@ -59,6 +67,15 @@ const AnswerCard = ({
         </div>
       </div>
       <Preview content={content} />
+
+      {showReadMore && (
+        <Link
+          href={`/question/${question}#answer-${_id}`}
+          className="z-10 body-semibold relative font-space-grotesk text-primary-500"
+        >
+          <p className="mt-1">Read more ...</p>
+        </Link>
+      )}
     </article>
   );
 };
