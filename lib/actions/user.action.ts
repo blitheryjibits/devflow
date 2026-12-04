@@ -135,7 +135,7 @@ export async function getUserQuestions(params: GetUserQuestionsParams): Promise<
 	try {
 		const totalQuestions = await Question.countDocuments({ author: userId });
 
-		const questions = await Question.find({ autho: userId })
+		const questions = await Question.find({ author: userId })
 			.populate("tags", "name")
 			.populate("author", "name image")
 			.skip(skip)
@@ -176,7 +176,7 @@ export async function getUserAnswers(params: GetUserAnswerParams): Promise<
 	try {
 		const totalAnswers = await Answer.countDocuments({ author: userId });
 
-		const answers = await Answer.find({ autho: userId })
+		const answers = await Answer.find({ author: userId })
 			.populate("author", "_id name image")
 			.skip(skip)
 			.limit(limit);
