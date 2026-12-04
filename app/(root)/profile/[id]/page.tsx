@@ -44,7 +44,7 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
     data: userQuestions,
     error: userQuestionsError,
   } = await getUserQuestions({
-    userId: id,
+    userId: user?._id,
     page: Number(page) || 1,
     pageSize: Number(pageSize) || 10,
   });
