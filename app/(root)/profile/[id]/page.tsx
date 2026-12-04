@@ -49,8 +49,6 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
     pageSize: Number(pageSize) || 10,
   });
 
-  console.log(JSON.stringify(userQuestions, null, 2));
-
   const {
     success: userAnswersSuccess,
     data: userAnswers,
