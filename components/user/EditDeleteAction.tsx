@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { deleteAnswer } from "@/lib/actions/answer.action";
 import { deleteQuestion } from "@/lib/actions/question.action";
 
 interface Props {
@@ -41,6 +42,13 @@ export const EditDeleteAction = ({ type, itemId }: Props) => {
       toast.success("Your question has been deleted successfully");
     } else if (type === "answer") {
       // call API to delete answer
+      const { success, error } = await deleteAnswer({ answerId: itemId });
+      if (!success) {
+        toast.error(
+          `${error ? error : "Something went wrong while deleting the answer"}`,
+        );
+        return;
+      }
       toast.success("Your answer has been deleted successfully");
     }
   };
