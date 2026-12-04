@@ -12,7 +12,7 @@ import { EditDeleteAction } from "../user/EditDeleteAction";
 interface Props extends Answer {
   containerClasses?: string;
   showReadMore?: boolean;
-  showActionBtns: boolean;
+  showActionBtns?: boolean;
 }
 const AnswerCard = ({
   _id,
