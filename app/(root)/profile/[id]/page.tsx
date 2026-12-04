@@ -44,10 +44,12 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
     data: userQuestions,
     error: userQuestionsError,
   } = await getUserQuestions({
-    userId: user?._id,
+    userId: user._id,
     page: Number(page) || 1,
     pageSize: Number(pageSize) || 10,
   });
+
+  console.log(JSON.stringify(userQuestions, null, 2));
 
   const {
     success: userAnswersSuccess,
