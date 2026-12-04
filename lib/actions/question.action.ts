@@ -10,6 +10,7 @@ import { NotFoundError } from "../https-errors";
 import dbConnect from "../mongoose";
 import {
 	AskQuestionSchema,
+	DeleteQuestionSchema,
 	EditQuestionSchema,
 	GetQuestionSchema,
 	IncrementViewsSchema,
@@ -332,6 +333,28 @@ export async function getHotQuestions(): Promise<ActionResponse<Question[]>> {
 			success: true,
 			data: JSON.parse(JSON.stringify(questions)),
 		};
+	} catch (error) {
+		return handleError(error) as ErrorResponse;
+	}
+}
+
+export async function deleteQuestion(
+	params: DeleteQuestionParams,
+): Promise<ActionResponse<{ success: boolean }>> {
+	const validationResult = await action({
+		params,
+		schema: DeleteQuestionSchema,
+	});
+
+	if (validationResult instanceof Error) {
+		return handleError(validationResult) as ErrorResponse;
+	}
+
+	const { questionId } = validationResult.params!;
+
+	try {
+		await Question.findByIdAndDelete({ questionId });
+		return { success: true };
 	} catch (error) {
 		return handleError(error) as ErrorResponse;
 	}

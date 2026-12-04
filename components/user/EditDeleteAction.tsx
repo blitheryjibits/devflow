@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { deleteQuestion } from "@/lib/actions/question.action";
 
 interface Props {
   type: string;
@@ -28,6 +29,13 @@ export const EditDeleteAction = ({ type, itemId }: Props) => {
   const handleDelete = async () => {
     if (type === "question") {
       // call API to delete question
+      const { success, error } = await deleteQuestion({ questionId: itemId });
+      if (!success) {
+        toast.error(
+          `${error ? error : "Something went wrong while deleting the question"}`,
+        );
+        return;
+      }
       toast.success("Your question has been deleted successfully");
     } else if (type === "answer") {
       // call API to delete answer
@@ -60,7 +68,7 @@ export const EditDeleteAction = ({ type, itemId }: Props) => {
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete your
-              {type === "question" ? "question" : "amswer"} and remove it from
+              {type === "question" ? "question" : "answer"} and remove it from
               or servers.
             </AlertDialogDescription>
           </AlertDialogHeader>

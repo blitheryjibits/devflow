@@ -194,7 +194,7 @@ export async function getUserAnswers(params: GetUserAnswerParams): Promise<
 	}
 }
 
-export async function getUserTopTags(params: getUserTagsParams): Promise<
+export async function getUserTopTags(params: GetUserTagsParams): Promise<
 	ActionResponse<{
 		tags: { _id: string; name: string; count: number }[];
 	}>

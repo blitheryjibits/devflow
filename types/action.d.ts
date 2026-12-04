@@ -81,6 +81,14 @@ interface GetUserAnswerParams extends PaginatedSearchParams {
 	userId: string;
 }
 
-interface getUserTagsParams {
+interface GetUserTagsParams {
 	userId: string;
+}
+
+interface DeleteQuestionParams {
+	questionId: string;
+}
+
+interface DeleteAnswerParams {
+	answerId: string;
 }
