@@ -360,7 +360,7 @@ export async function deleteQuestion(
 
 	try {
 		session.startTransaction();
-		const question = await Question.findById({ questionId });
+		const question = await Question.findById(questionId);
 		if (!question) throw new Error("No question found");
 
 		if (question.author.toString() !== user?.id) {
