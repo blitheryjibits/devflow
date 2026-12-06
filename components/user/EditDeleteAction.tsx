@@ -35,7 +35,7 @@ export const EditDeleteAction = ({ type, itemId }: Props) => {
       const { success, error } = await deleteQuestion({ questionId: itemId });
       if (!success) {
         toast.error(
-          `${error ? error : "Something went wrong while deleting the question"}`,
+          `${error ? error.message : "Something went wrong while deleting the question"}`,
         );
         return;
       }
@@ -45,7 +45,7 @@ export const EditDeleteAction = ({ type, itemId }: Props) => {
       const { success, error } = await deleteAnswer({ answerId: itemId });
       if (!success) {
         toast.error(
-          `${error ? error : "Something went wrong while deleting the answer"}`,
+          `${error ? error.message : "Something went wrong while deleting the answer"}`,
         );
         return;
       }
