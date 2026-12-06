@@ -150,7 +150,7 @@ export async function deleteAnswer(
 	try {
 		session.startTransaction();
 
-		const answer = await Answer.findById({ answerId });
+		const answer = await Answer.findById(answerId);
 		if (!answer) throw new Error("No answer found");
 
 		if (answer.author.toString() !== user?.id)
