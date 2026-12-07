@@ -1,4 +1,4 @@
-import { Schema, model, models, type Types } from "mongoose";
+import { model, models, Schema, type Types } from "mongoose";
 
 export interface IInteraction {
 	user: Types.ObjectId;
@@ -7,10 +7,27 @@ export interface IInteraction {
 	actionType: "question" | "answer";
 }
 
+export interface IInteractionDoc extends IInteraction, Document {}
+
+export const InteractionActionEnums = [
+	"view",
+	"upvote",
+	"downvote",
+	"bookmark",
+	"post",
+	"edit",
+	"delete",
+	"search",
+] as const;
+
 const InteractionSchema = new Schema<IInteraction>(
 	{
 		user: { type: Schema.Types.ObjectId, ref: "User", required: true },
-		action: { type: String, required: true },
+		action: {
+			type: String,
+			enum: InteractionActionEnums,
+			required: true,
+		},
 		actionId: { type: Schema.Types.ObjectId, required: true },
 		actionType: { type: String, enum: ["question", "answer"], required: true },
 	},

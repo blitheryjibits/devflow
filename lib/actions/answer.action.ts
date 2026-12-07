@@ -2,6 +2,7 @@
 
 import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import ROUTES from "@/constants/route";
 import { Answer, Question, Vote } from "@/database";
 import type { IAnswerDoc } from "@/database/answer.model";
@@ -12,6 +13,7 @@ import {
 	DeleteAnswerSchema,
 	GetAnswersSchema,
 } from "../validations";
+import { createInteraction } from "./interaction.action";
 
 export async function createAnswer(
 	params: CreateAnswerParams,
@@ -51,6 +53,14 @@ export async function createAnswer(
 
 		question.answers += 1;
 		await question.save();
+		after(async () => {
+			await createInteraction({
+				action: "post",
+				actionId: question._id.toString(),
+				actionTarget: "question",
+				authorId: userId as string,
+			});
+		});
 
 		await session.commitTransaction();
 
@@ -164,12 +174,25 @@ export async function deleteAnswer(
 
 		await Vote.deleteMany({ actionId: answerId, actionType: "answer" });
 		await Answer.findByIdAndDelete(answerId);
+
+		after(async () => {
+			await createInteraction({
+				action: "delete",
+				actionId: answer._id.toString(),
+				actionTarget: "question",
+				authorId: user?.id as string,
+			});
+		});
+
+		await session.commitTransaction();
+
 		revalidatePath(`/profile/${user?.id}`);
 
 		return { success: true };
 	} catch (error) {
 		await session.abortTransaction();
-		session.endSession();
 		return handleError(error) as ErrorResponse;
+	} finally {
+		session.endSession();
 	}
 }

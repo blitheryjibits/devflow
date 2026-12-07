@@ -130,6 +130,7 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
         totalAnswers={totalAnswers}
         totalQuestions={totalQuestions}
         badges={{ GOLD: 2, SILVER: 0, BRONZE: 0 }}
+        reputationPoints={user.reputation || 0}
       />
 
       <section className="mt-10 flex gap-10">

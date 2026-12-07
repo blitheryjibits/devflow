@@ -2,6 +2,7 @@
 
 import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Answer, Collection, Vote } from "@/database";
 import Question, { type IQuestionDoc } from "@/database/question.model";
 import Tag, { type ITagDoc } from "@/database/Tag.model";
@@ -18,6 +19,7 @@ import {
 	IncrementViewsSchema,
 	PaginatedSearchParamsSchema,
 } from "../validations";
+import { createInteraction } from "./interaction.action";
 
 export async function createQuestion(
 	params: CreateQuestionParams,
@@ -75,6 +77,16 @@ export async function createQuestion(
 			{ tags: tagIds },
 			{ session },
 		);
+
+		// Adjust user reputation based on action
+		after(async () => {
+			createInteraction({
+				action: "post",
+				actionId: question._id.toString(),
+				actionTarget: "question",
+				authorId: question.author.toString(),
+			});
+		});
 
 		await session.commitTransaction();
 		return { success: true, data: JSON.parse(JSON.stringify(question)) };
@@ -184,6 +196,17 @@ export async function editQuestion(
 		}
 
 		await question.save({ session });
+
+		// Adjust user reputation based on action
+		after(async () => {
+			createInteraction({
+				action: "edit",
+				actionId: question._id.toString(),
+				actionTarget: "question",
+				authorId: question.author.toString(),
+			});
+		});
+
 		await session.commitTransaction();
 		return { success: true, data: JSON.parse(JSON.stringify(question)) };
 	} catch (error) {
@@ -405,16 +428,28 @@ export async function deleteQuestion(
 		// Delete question
 		await Question.findByIdAndDelete(questionId).session(session);
 
+		// Adjust user reputation based on action
+		after(async () => {
+			createInteraction({
+				action: "delete",
+				actionId: question._id.toString(),
+				actionTarget: "question",
+				authorId: question.author.toString(),
+			});
+		});
+
 		// Commit transaction
 		await session.commitTransaction();
-		session.endSession();
 
 		// Revalidate to reflect immediate changes on UI
 		revalidatePath(`/profile/${user?.id}`);
+
 		return { success: true };
 	} catch (error) {
 		await session.abortTransaction();
 		session.endSession();
 		return handleError(error) as ErrorResponse;
+	} finally {
+		session.endSession();
 	}
 }

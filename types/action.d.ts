@@ -92,3 +92,10 @@ interface DeleteQuestionParams {
 interface DeleteAnswerParams {
 	answerId: string;
 }
+
+interface UpdateReputationParams {
+	interaction: IInteractionDoc;
+	session: mongoose.ClientSession;
+	performerId: string;
+	authorId: string;
+}
