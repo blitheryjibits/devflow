@@ -301,8 +301,8 @@ export async function getUserStats(params: GetUserParams): Promise<
 		return {
 			success: true,
 			data: {
-				totalQuestions,
-				totalAnswers,
+				totalQuestions: questionStats.count,
+				totalAnswers: answerStats.count,
 				badges,
 			},
 		};
